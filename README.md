@@ -27,6 +27,7 @@ A modular Python data pipeline for **FastFeast**, a fictional Egyptian food-deli
 14. [Planned warehouse design](#14-planned-warehouse-design)
 15. [Known issues and gotchas](#15-known-issues-and-gotchas)
 16. [Roadmap](#16-roadmap)
+17. [GitHub rendering notes](#github-rendering-notes)
 
 ---
 
@@ -35,7 +36,7 @@ A modular Python data pipeline for **FastFeast**, a fictional Egyptian food-deli
 
 ### 2.1 System overview
 
-Solid boxes exist in the code today; dashed boxes are planned.
+**Legend:** Solid borders represent components implemented in the current codebase. Dashed borders represent planned components.
 
 ```mermaid
 flowchart LR
@@ -614,7 +615,7 @@ erDiagram
 | `Ingestion`  | Paths to `Batch`, `Stream`, `Master` folders |
 | `database.duckdb`  | DB file path (`warehouse/fastfeast.duckdb`) |
 | `cron`  | Batch schedule (`day_of_week`, `hour`, `minute`) |
-| `batch`, `stream`  Reference | Table lists, type overrides, micro-batch interval, stream file names |
+| `batch`, `stream` | Table lists, type overrides, micro-batch interval, stream file names |
 | `validation`  Legacy | Earlier rules format, superseded by `tables_metadata.yaml` |
 | `orphan_handling`, `sla`, `warehouse`, `observability`, `file_tracker`, `paths` |  Design intent for upcoming stages |
 
@@ -789,7 +790,7 @@ con.sql("""
 
 ---
 
-## 14.  warehouse design
+## 14.  Warehouse design
 
 `config.yaml` already names the target model: **7 dimensions, 3 facts, SCD Type 2, surrogate keys prefixed `sk_`**, and four schemas (`staging`, `clean`, `warehouse`, `audit`). The diagram below is a *proposal derived from those names*; it is not implemented.
 
@@ -853,4 +854,3 @@ Design notes already visible in the code:
 - The `orphan_handling` config proposes `quarantine`, `enrich`, or `drop` strategies for fact rows whose keys are missing from dimensions.
 
 ---
-
