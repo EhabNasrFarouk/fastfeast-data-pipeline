@@ -9,6 +9,15 @@ ERROR_SCHEMA = {
     "invalid_value": pl.String,
     "severity": pl.String,
 }
+STR_TO_DTYPE = {
+    "pl.Int64": pl.Int64,
+    "pl.Utf8": pl.String,
+    "pl.Boolean": pl.Boolean,
+    "pl.Date": pl.Date,
+    "pl.Timestamp": pl.Datetime,
+    "pl.Decimal": pl.Float64,
+    "pl.Time": pl.Time
+}
 
 
 def empty_errors() -> pl.LazyFrame:
@@ -63,31 +72,18 @@ def duplicate_validator(lf: pl.LazyFrame, columns: list[str]) -> pl.LazyFrame | 
 
 
 # ------------------------------ Data Type Validator ------------------------------
-def data_type_validator(lf: pl.LazyFrame, columns: dict[str, list], date_formats=None) -> pl.LazyFrame | None:
+def data_type_validator(lf: pl.LazyFrame, columns: dict[str, list], date_formats=None) -> tuple[pl.LazyFrame, pl.LazyFrame]:
     error_frames = []
-    STR_TO_DTYPE = {
-        "pl.Int64": pl.Int64,
-        "pl.Utf8": pl.String,
-        "pl.Boolean": pl.Boolean,
-        "pl.Date": pl.Date,
-        "pl.Timestamp": pl.Datetime,
-        "pl.Decimal": pl.Float64,
-        "pl.Time": pl.Time
-    }
-
-    # date_format = "%m/%d/%Y %H:%M"
+   
     float_to_int = False
     for col_nm, data_type in columns.items():
-        # Handling date formats & converting from float to int
-        # if col_nm == "date_format":
-        #     date_format = data_type
-        #     continue
+
         if col_nm == "float_to_int":
             float_to_int = True
             continue
 
 
-        # ----------------------------------------------------------------------------
+        # --------------------------Validation Part----------------------------------
         target_type = STR_TO_DTYPE[data_type]
         parsed_expr = pl.col(col_nm).cast(STR_TO_DTYPE[data_type], strict=False)
 
@@ -126,9 +122,11 @@ def data_type_validator(lf: pl.LazyFrame, columns: dict[str, list], date_formats
         )
         error_frames.append(errors)
 
-    # pl.concat(error_frames).collect()
-    # print("Date Type Validation", "\n------------------------------------\n")
-    return empty_errors() if not error_frames else pl.concat(error_frames)
+        # --------------------------Transformation Part----------------------------------
+        lf = lf.with_columns(parsed_expr.alias(col_nm))
+
+    
+    return lf, empty_errors() if not error_frames else pl.concat(error_frames)
 
 # ------------------------------ Range Validator ------------------------------
 def parse_bound(value) -> float:

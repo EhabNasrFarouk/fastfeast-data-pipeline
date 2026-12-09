@@ -48,7 +48,8 @@ def validate_file(run_id: str, file_path: str, lf: pl.LazyFrame, file_type: str,
             continue
 
         if rule_key == "data_types":
-            error_frames.append(validator_fn(lf, table_rules[rule_key], date_formats))
+            lf, errors = validator_fn(lf, table_rules[rule_key], date_formats)
+            error_frames.append(errors)
         else:
             error_frames.append(validator_fn(lf, table_rules[rule_key]))
 
@@ -58,7 +59,7 @@ def validate_file(run_id: str, file_path: str, lf: pl.LazyFrame, file_type: str,
     lf = pii_mask(lf,layer_key,source_table)
 
     # Logging the errors
-    logging_errors(run_id, file_path, file_type, source_table, errors_lf) 
+    # logging_errors(run_id, file_path, file_type, source_table, errors_lf) 
 
     # Putting bad records in the quearntine
     critical_rows = (
@@ -70,7 +71,7 @@ def validate_file(run_id: str, file_path: str, lf: pl.LazyFrame, file_type: str,
         on="row_number",
         how="inner"
     )
-    store_quarantine(quarantine_lf, file_path, run_id, file_type, source_table)
+    # store_quarantine(quarantine_lf, file_path, run_id, file_type, source_table)
 
     # Updating Tracking Table (rows_cnt)
 
@@ -79,8 +80,8 @@ def validate_file(run_id: str, file_path: str, lf: pl.LazyFrame, file_type: str,
     # errors_lf.collect().write_csv(f"data/{source_table}_errors.csv")
 
     # Returning the valid frame
-    # valid_lf = lf.join(critical_rows, on="row_number", how="anti")
-    # return valid_lf
+    valid_lf = lf.join(critical_rows, on="row_number", how="anti")
+    return valid_lf
 
     # ********************************************************************************
     # critical_rows = (

@@ -389,11 +389,11 @@ Stream:
       restaurant_id: WARNING   
 
     date_formats:
-      created_at: "%Y-%m-%d %H:%M:%S"
-      first_response_at: "%Y-%m-%d %H:%M:%S"
-      resolved_at: "%Y-%m-%d %H:%M:%S"
-      sla_first_due_at: "%Y-%m-%d %H:%M:%S"
-      sla_resolve_due_at: "%Y-%m-%d %H:%M:%S"
+      created_at: "%d/%m/%Y %H:%M"
+      first_response_at: "%d/%m/%Y %H:%M"
+      resolved_at: "%d/%m/%Y %H:%M"
+      sla_first_due_at: "%d/%m/%Y %H:%M"
+      sla_resolve_due_at: "%d/%m/%Y %H:%M"
 
     data_types:
       float_to_int: True
