@@ -26,11 +26,12 @@ def process_file(run_id: str, file_path: str, file_type: str, run_date: date, ru
         change_file_phase(run_id, source_table, "Parsing")
 
     # Validation Part
-    validate_file(lf, file_type, source_table)
+    v_lf = validate_file(run_id, file_path, lf, file_type, source_table)
     change_file_phase(run_id, source_table, "Validation")
     print(f"Validation for {source_table}")
     print("-" * 20)
- 
+
+    
     
     # Creating the file
     # write_validation(v_rs.errors_lf, run_id, file_path, file_type, source_table)

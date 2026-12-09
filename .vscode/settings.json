@@ -7,5 +7,6 @@
         "*.tsv": "duckdb.dataFileViewer",
         "*.xlsx": "duckdb.dataFileViewer"
     },
-    "duckdb.defaultDatabase": "memory"
+    "duckdb.defaultDatabase": "fastfeast",
+    "duckdb.databases": []
 }

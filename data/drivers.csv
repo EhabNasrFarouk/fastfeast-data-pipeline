@@ -1,5 +1,0 @@
-row_number,driver_id,driver_name,driver_phone,national_id,region_id,shift,vehicle_type,hire_date,rating_avg,on_time_rate,cancel_rate,completed_deliveries,is_active,created_at,updated_at,column_name,error_type,invalid_value
-51,52,,01015997180,390652962521313,10,night,motorbike,6/25/2024,4.202,0.761,0.032,4371,TRUE,6/25/2024 0:00,41:05.9,driver_name,NULL_VALUE,
-84,85,,01256524207,367105652444853,1,evening,car,12/5/2021,4.453,0.834,0.077,18953,TRUE,12/5/2021 0:00,41:05.9,driver_name,NULL_VALUE,
-100,76,Nabil El-Masry,01058696493,260367398153116,1,night,car,6/28/2023,3.706,0.794,0.019,5111,TRUE,6/28/2023 0:00,41:05.9,driver_id,DUPLICATE_KEY,76
-100,76,Nabil El-Masry,01058696493,260367398153116,1,night,car,6/28/2023,3.706,0.794,0.019,5111,TRUE,6/28/2023 0:00,41:05.9,national_id,DUPLICATE_KEY,260367398153116
