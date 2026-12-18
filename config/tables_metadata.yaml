@@ -12,9 +12,9 @@ Batch:
         email:        WARNING    
 
       date_formats:
-        created_at: "%Y-%m-%d %H:%M:%S%.f"
-        updated_at: "%Y-%m-%d %H:%M:%S%.f"
-        signup_date: "%Y-%m-%d"
+        created_at: "%-m/%-d/%Y %-H:%M"
+        updated_at: "%M:%S%"
+        signup_date: "%m/%d/%Y"
 
       data_types:
         float_to_int: True
@@ -27,7 +27,7 @@ Batch:
         signup_date:  pl.Date
         gender: pl.Utf8
         created_at: pl.Timestamp    
-        updated_at: pl.Timestamp   
+        updated_at: pl.Time   
 
       unique:    [customer_id]
       regex:
@@ -63,9 +63,9 @@ Batch:
       is_active:                     WARNING   
 
     date_formats:
-      created_at: "%Y-%m-%d %H:%M:%S%.f"
+      created_at: "%-m/%-d/%Y %-H:%M"
       updated_at: "%Y-%m-%d %H:%M:%S%.f"
-      hire_date: "%Y-%m-%d"
+      hire_date: "%m/%d/%Y"
 
     data_types:
       driver_id:  pl.Int64
@@ -82,7 +82,7 @@ Batch:
       completed_deliveries: pl.Int64
       is_active:  pl.Boolean
       created_at: pl.Timestamp  
-      updated_at: pl.Timestamp
+      updated_at: pl.Time
 
     unique:   [driver_id, national_id]  
     
@@ -120,7 +120,7 @@ Batch:
       prep_time_avg_min:                 WARNING  
 
     date_formats:
-      created_at: "%Y-%m-%d %H:%M:%S"
+      created_at: "%-m/%-d/%Y %-H:%M"
       updated_at: "%Y-%m-%d %H:%M:%S%.f"
 
     data_types:
@@ -133,7 +133,7 @@ Batch:
       prep_time_avg_min:  pl.Int64
       is_active:  pl.Boolean
       created_at: pl.Timestamp  
-      updated_at: pl.Timestamp  
+      updated_at: pl.Time  
 
     unique:   [restaurant_id]
     range:
@@ -160,9 +160,9 @@ Batch:
       csat_score:                               WARNING   
 
     date_formats:
-      created_at: "%Y-%m-%d %H:%M:%S%.f"
+      created_at: "%-m/%-d/%Y %-H:%M"
       updated_at: "%Y-%m-%d %H:%M:%S%.f"
-      hire_date: "%Y-%m-%d"
+      hire_date: "%m/%d/%Y"
 
     data_types:
       agent_id: pl.Int64
@@ -177,7 +177,7 @@ Batch:
       csat_score: pl.Decimal
       is_active:  pl.Boolean
       created_at: pl.Timestamp  
-      updated_at: pl.Timestamp   
+      updated_at: pl.Time   
 
     unique:   [agent_id]
 

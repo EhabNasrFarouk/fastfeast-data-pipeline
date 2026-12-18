@@ -1,0 +1,5 @@
+restaurant_id,restaurant_name,region_id,category_id,price_tier,rating_avg,prep_time_avg_min,is_active,created_at,updated_at
+1,Chicken House,1,1,High,4.63,19,TRUE,10/30/2020 0:00,47:47.7
+2,Crispy Wings,2,1,High,4.09,24,TRUE,7/23/2020 0:00,47:47.7
+3,Golden Chicken,3,1,High,4.64,22,TRUE,6/28/2019 0:00,47:47.7
+30,Arabic Kabab,3,1,High,4.64,22,TRUE,6/28/2019 0:00,47:47.7
