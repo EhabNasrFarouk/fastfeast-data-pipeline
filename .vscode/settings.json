@@ -8,5 +8,13 @@
         "*.xlsx": "duckdb.dataFileViewer"
     },
     "duckdb.defaultDatabase": "fastfeast",
-    "duckdb.databases": []
+    "duckdb.databases": [
+        {
+            "alias": "fastfeast",
+            "type": "file",
+            "path": "f:\\ITI\\17-Python\\New Project\\FastFeast\\DWH (tickets & ticket_evets)\\fastfeast-data-pipeline\\warehouse\\fastfeast.duckdb",
+            "readOnly": true,
+            "attached": false
+        }
+    ]
 }

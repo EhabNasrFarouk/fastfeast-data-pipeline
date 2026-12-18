@@ -152,7 +152,12 @@ def create_schema():
             resolution_rate      DECIMAL(10, 2),
             csat_score           DECIMAL(10, 2),
             is_active            BOOLEAN,
-            team_id              INTEGER REFERENCES dim_team(team_id)
+            team_id              INTEGER REFERENCES dim_team(team_id),
+
+            -- SCD Type 2 columns
+            effective_date  DATE,
+            expiration_date DATE,
+            is_current      BOOLEAN DEFAULT TRUE
         );
     """)
 
@@ -174,7 +179,12 @@ def create_schema():
             cancel_rate           DECIMAL(10, 2),
             completed_deliveries  INTEGER,
             is_active             BOOLEAN,
-            region_id             INTEGER REFERENCES dim_region(region_id)
+            region_id             INTEGER REFERENCES dim_region(region_id),
+
+            -- SCD Type 2 columns
+            effective_date  DATE,
+            expiration_date DATE,
+            is_current      BOOLEAN DEFAULT TRUE
         );
     """)
 
@@ -240,7 +250,7 @@ def create_schema():
     # Ticket Events
     conn.execute("""
         CREATE TABLE IF NOT EXISTS fact_ticket_events (
-            event_id      INTEGER PRIMARY KEY,  
+            event_id      VARCHAR PRIMARY KEY,  
 
             -- Foreign Keys
             ticket_id     VARCHAR REFERENCES fact_tickets(ticket_id),
@@ -378,32 +388,34 @@ def insert_sample_data():
 
     # dim_agent
     conn.execute("""
-        INSERT INTO dim_agent
-            (agent_id, agent_name, email_masked, phone_masked, skill_level, hire_date,
-             avg_handle_time_min, resolution_rate, csat_score, is_active, team_id)
-        VALUES
-            (2001, 'Mona Salah',  'm***@co.com', '011****1001', 'Senior', '2021-03-01',
-             12, 0.92, 4.60, TRUE, 1),
-            (2002, 'Karim Nabil', 'k***@co.com', '011****1002', 'Junior', '2023-07-15',
-             18, 0.85, 4.20, TRUE, 1),
-            (2003, 'Huda Samir',  'h***@co.com', '011****1003', 'Expert', '2019-09-10',
-             10, 0.95, 4.80, TRUE, 2),
-            (2004, 'Tamer Fathy', 't***@co.com', '011****1004', 'Senior', '2022-01-20',
-             14, 0.90, 4.40, TRUE, 3);
+        INSERT INTO dim_agent (
+            agent_id, agent_name, email_masked, phone_masked,
+            skill_level, hire_date, avg_handle_time_min,
+            resolution_rate, csat_score, is_active, team_id,
+            effective_date, expiration_date, is_current
+        ) VALUES
+            (101, 'Alice Hassan',  'a***@x.com', '010***001', 'senior', DATE '2022-03-01',
+            12, 0.95, 4.70, TRUE, 1, DATE '2022-03-01', NULL, TRUE),
+            (102, 'Bob Adel',      'b***@x.com', '010***002', 'junior', DATE '2024-01-15',
+            18, 0.80, 3.90, TRUE, 1, DATE '2024-01-15', NULL, TRUE),
+            (103, 'Carla Nabil',   'c***@x.com', '010***003', 'mid',    DATE '2023-06-10',
+            15, 0.88, 4.30, TRUE, 2, DATE '2023-06-10', NULL, TRUE);
     """)
 
     # dim_driver
     conn.execute("""
-        INSERT INTO dim_driver
-            (driver_id, driver_name, phone_masked, national_id_masked, shift, vehicle_type,
-             hire_date, rating_avg, on_time_rate, cancel_rate, completed_deliveries, is_active, region_id)
-        VALUES
-            (3001, 'Ahmed Mostafa', '012****2001', '290****1234', 'Morning', 'Motorbike',
-             '2022-02-01', 4.70, 0.95, 0.03, 1250, TRUE, 1),
-            (3002, 'Youssef Ali',   '012****2002', '291****5678', 'Evening', 'Car',
-             '2021-11-11', 4.50, 0.90, 0.06, 2100, TRUE, 2),
-            (3003, 'Mahmoud Adel',  '012****2003', '292****9012', 'Night',   'Motorbike',
-             '2023-06-05', 4.30, 0.88, 0.08, 640,  TRUE, 3);
+        INSERT INTO dim_driver (
+            driver_id, driver_name, phone_masked, national_id_masked,
+            shift, vehicle_type, hire_date, rating_avg, on_time_rate,
+            cancel_rate, completed_deliveries, is_active, region_id,
+            effective_date, expiration_date, is_current
+        ) VALUES
+            (201, 'Omar Samir',   '011***101', 'NID***A1', 'morning', 'motorbike', DATE '2021-09-01',
+            4.80, 0.92, 0.03, 1520, TRUE, 1, DATE '2021-09-01', NULL, TRUE),
+            (202, 'Mona Fathy',   '011***102', 'NID***A2', 'evening', 'car',       DATE '2022-02-20',
+            4.65, 0.89, 0.05,  870, TRUE, 2, DATE '2022-02-20', NULL, TRUE),
+            (203, 'Khaled Rashad','011***103', 'NID***A3', 'night',   'motorbike', DATE '2023-11-05',
+            4.30, 0.81, 0.09,  310, TRUE, 1, DATE '2023-11-05', NULL, TRUE);
     """)
 
     # -------------------------------------------------
@@ -453,6 +465,7 @@ def insert_sample_data():
     """)
 
     conn.close()
+# ---------------------------------------------------------------------------------
 
 # delete_tables()
 # create_schema()

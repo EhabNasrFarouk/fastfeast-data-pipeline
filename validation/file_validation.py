@@ -77,7 +77,7 @@ def validate_file(run_id: str, file_path: str, lf: pl.LazyFrame, file_type: str,
 
     # Showing Result
     # lf.collect().write_csv(f"data/{source_table}.csv")
-    # errors_lf.collect().write_csv(f"data/{source_table}_errors.csv")
+    # errors_lf.collect().write_csv(f"data/errors/{source_table}_errors.csv")
 
     # Returning the valid frame
     valid_lf = lf.join(critical_rows, on="row_number", how="anti")
@@ -129,53 +129,3 @@ def validate_file(run_id: str, file_path: str, lf: pl.LazyFrame, file_type: str,
     #         total_rows=total_rows,
     #         error_row_count=error_row_count,
     #     )
-
-
-# -------------------------------------------------------------------------------------------------------------------------------------------------
-# file_path = "F:\\ITI\\17-Python\\New Project\\FastFeast\\fastfeast-data-pipeline\\data\\input\\batch\\2026-08-27\\agents.csv"
-# file_path_json = "F:\\ITI\\17-Python\\New Project\\FastFeast\\fastfeast-data-pipeline\\data\\input\\stream\\2026-06-18\\17\\orders.json"
-
-# md = load_metadata()
-# validation_cols = md["Stream"]["orders"]["data_types"].keys()
-# dynamic_overrides = {col_nm: pl.String for col_nm in validation_cols}
-
-# ----------------------------- CSVS -----------------------------
-# file_path = "F:\\ITI\\17-Python\\New Project\\FastFeast\\full-logging\\fastfeast-data-pipeline\\data\\input\\batch\\2026-06-14\\drivers.csv"
-# validation_cols = md["Batch"]["drivers"]["data_types"].keys()
-
-# excluded = ["float_to_int"]
-# dynamic_overrides = {col_nm: pl.String for col_nm in validation_cols if col_nm not in excluded}
-# lf = pl.scan_csv(file_path, schema_overrides=dynamic_overrides)
-
-# lf = lf.with_columns([
-#     pl.col(col_name).str.strip_chars() for col_name in dynamic_overrides.keys()
-# ])
-
-# lf = lf.with_row_index("row_number")
-
-# validate_file("1111", file_path, lf, "Batch", "drivers")
-# print(lf.collect())
-
-# ----------------------------- JSON -----------------------------
-# file_path_json = "F:\\ITI\\17-Python\\New Project\\FastFeast\\Integration\\fastfeast-data-pipeline\\data\\input\\stream\\2026-06-14\\21\\orders.json"
-# validation_cols = md["Stream"]["orders"]["data_types"].keys()
-# dynamic_overrides = {col_nm: pl.String for col_nm in validation_cols if col_nm != "date_format"}
-
-# with open(file_path_json) as f: # This is to handle NaN problem.
-#     clean_json_str = f.read().replace("NaN", "null")
-
-# lf = (
-#     pl.read_json(clean_json_str.encode(), schema_overrides=dynamic_overrides)
-#     .lazy()
-# )
-
-# lf = lf.with_columns([
-#     pl.col(col_name).str.strip_chars() for col_name in dynamic_overrides.keys()
-# ])
-
-# lf = lf.with_row_index("row_number")
-
-# validate_file(lf, "Stream", "orders")
-
-# print(lf.filter( (pl.col("row_number") == 85) | (pl.col("row_number") == 131) ).collect())
-# print(lf.filter( pl.col("order_created_at").is_null() ).collect())

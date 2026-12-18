@@ -94,7 +94,9 @@ def data_type_validator(lf: pl.LazyFrame, columns: dict[str, list], date_formats
             parsed_expr = pl.col(col_nm).str.to_datetime(date_formats[col_nm], strict=False)
 
         elif target_type == pl.Time:
-            parsed_expr = pl.col(col_nm).str.replace(r"\.[0-9]$", "").str.to_time("%H:%M", strict=False)
+            # parsed_expr = pl.col(col_nm).str.replace(r"\.[0-9]$", "").str.to_time("%M:%S%", strict=False)
+            parsed_expr = (pl.lit("00:") + pl.col(col_nm)).str.to_time("%H:%M:%S%.f", strict=False)
+
         
         elif target_type == pl.Int64 and float_to_int:
             parsed_expr = pl.col(col_nm).cast(pl.Float64).cast(pl.Int64, strict=False)
@@ -117,7 +119,7 @@ def data_type_validator(lf: pl.LazyFrame, columns: dict[str, list], date_formats
                     pl.lit(col_nm).alias("column_name"),
                     pl.lit("INVALID_DTYPE").alias("error_type"),
                     pl.col(col_nm).cast(pl.String).alias("invalid_value"),
-                    pl.lit("CRITICAL").alias("severity"),
+                    pl.lit("WARNING").alias("severity"),
                 )
         )
         error_frames.append(errors)

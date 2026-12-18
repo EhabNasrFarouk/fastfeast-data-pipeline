@@ -1,0 +1,5 @@
+customer_id,full_name,email,phone,region_id,segment_id,signup_date,gender,created_at,updated_at
+1002,Omar Farouk,omar@mail.com,01597715744,2,1,11/14/2021,male,2/15/2024 0:00,41:05.8
+1003,Sara Adel,sara@mail.com,01297715745,3,4,11/14/2021,female,2/15/2024 0:00,41:05.8
+1010,Ayman Adel,ayman@mail.com,01197715745,3,4,11/14/2021,male,2/15/2024 0:00,41:05.8
+1001,Ali Hassan,ali@mail.com,01097715745,3,4,11/14/2021,male,2/15/2024 0:00,41:05.8

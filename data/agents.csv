@@ -1,0 +1,3 @@
+agent_id,agent_name,agent_email,agent_phone,team_id,skill_level,hire_date,avg_handle_time_min,resolution_rate,csat_score,is_active,created_at,updated_at
+103,Carla Nabil,carla@fastfeast.com,1228021013,1,Senior,5/23/2021,4,0.894,4.427,TRUE,5/23/2021 0:00,41:05.9
+104,Ayman Saleh,ayman.saleh57@fastfeast.com,1018672730,1,Senior,3/27/2023,5,0.903,4.215,TRUE,3/27/2023 0:00,41:05.9

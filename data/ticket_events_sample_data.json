@@ -1,0 +1,29 @@
+[
+  {
+    "event_id": "5d0672c2-5259-4369-92ce-b2d4833cd304",
+    "ticket_id": "a2c0cf18-55a0-44c7-9f58-a3800c058c98",
+    "agent_id": 101,
+    "event_ts": "2026-08-02 15:08:35",
+    "old_status": NaN,
+    "new_status": "Open",
+    "notes": "Ticket created"
+  },
+  {
+    "event_id": "7cef47a6-eb5c-4716-a56a-afb802eaa558",
+    "ticket_id": "a2c0cf18-55a0-44c7-9f58-a3800c058c98",
+    "agent_id": 101,
+    "event_ts": "2026-08-02 15:09:13",
+    "old_status": "Open",
+    "new_status": "InProgress",
+    "notes": "Agent responded"
+  },
+  {
+    "event_id": "6ed84eb5-bb8f-4800-8d9f-3a70078d80f3",
+    "ticket_id": "a2c0cf18-55a0-44c7-9f58-a3800c058c98",
+    "agent_id": 101,
+    "event_ts": "2026-08-02 15:15:35",
+    "old_status": "InProgress",
+    "new_status": "Closed",
+    "notes": "Ticket closed"
+  }
+]
