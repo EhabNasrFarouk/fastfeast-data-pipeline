@@ -1,11 +1,13 @@
 # ingestion/file_tracker.py
 import os
+import threading
 import uuid
 import hashlib
 import duckdb
 import sys
 from pathlib import Path
 from datetime import datetime
+import time
 
 root = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(root))
@@ -14,10 +16,20 @@ from config.config_loader import load_config
 def get_db_path() -> str:
     return load_config()["database"]["duckdb"]["path"]
 
+_root_con = None
+_root_lock = threading.Lock()
+
 def get_connection():
-    db_path = get_db_path()
-    os.makedirs(os.path.dirname(db_path), exist_ok=True)
-    return duckdb.connect(db_path)
+    """Return a new cursor on the single, process-wide DuckDB database."""
+    global _root_con
+    if _root_con is None:
+        with _root_lock:
+            if _root_con is None:
+                db_path = get_db_path()
+                os.makedirs(os.path.dirname(db_path), exist_ok=True)
+                _root_con = duckdb.connect(db_path)
+    return _root_con.cursor()
+
 
 PIPELINE_VERSION = load_config()["project"]["version"]  
 

@@ -4,7 +4,7 @@ import sys
 from apscheduler.schedulers.background import BackgroundScheduler
 from ingestion.batch.batch_ingestion import batch_ingest
 from config.config_loader import load_config
-
+from warehouse.orphan_quarantine import reprocess_quarantine
 
 
 root = Path(__file__).resolve().parent.parent.parent
@@ -23,6 +23,10 @@ def run_batch_watcher(pipeline_mng):
         minute=config["cron"]["minute"],
     )
 
+    scheduler.add_job(pipeline_mng.submit_task,args = [reprocess_quarantine],     trigger="cron",
+            day_of_week=config["cron"]["day_of_week"],
+            hour=config["cron"]["hour"],
+            minute=config["cron"]["minute"])
     scheduler.start()
     print("[BATCH] Batch scheduler started")
 

@@ -412,15 +412,7 @@ validation:
 # ─────────────────────────────────────────
 # ORPHAN HANDLING
 # ─────────────────────────────────────────
-orphan_handling:
-  strategy: quarantine          # quarantine | enrich | drop
-  quarantine_schema: audit
-  quarantine_table_prefix: orphan_
-  enrich_from_master: true
-  master_lookup_tables:
-    - customers
-    - drivers
-    - restaurants
+
 
 # ─────────────────────────────────────────
 # SLA CONFIG
@@ -477,6 +469,79 @@ file_tracker:
   max_retries:   3
 
 cron:
-  day_of_week: thu
-  hour:        23
-  minute:      40
+  day_of_week: sat
+  hour:        14
+  minute:      32
+
+orphan_handling:
+
+  # Parent tables must be loaded before child tables.
+  load_order:
+    - cities
+    - reason_categories
+    - regions
+    - segments
+    - channels
+    - categories
+    - teams
+    - priorities
+    - reasons
+    - restaurants
+    - customers
+    - drivers
+    - agents
+    - orders
+    - tickets
+    - ticket_events
+
+  # Primary key for each source table.
+  id_columns:
+    cities: city_id
+    reason_categories: reason_category_id
+    regions: region_id
+    segments: segment_id
+    channels: channel_id
+    categories: category_id
+    teams: team_id
+    priorities: priority_id
+    reasons: reason_id
+    restaurants: restaurant_id
+    customers: customer_id
+    drivers: driver_id
+    agents: agent_id
+    orders: order_id
+    tickets: ticket_id
+    ticket_events: event_id
+
+  # Source table -> warehouse table.
+  warehouse_tables:
+    cities: stg_cities
+    reason_categories: stg_reason_categories
+    regions: dim_region
+    segments: dim_segment
+    channels: dim_channel
+    categories: dim_category
+    teams: dim_team
+    priorities: dim_priority
+    reasons: dim_reason
+    restaurants: dim_restaurant
+    customers: dim_customer
+    drivers: dim_driver
+    agents: dim_agent
+    orders: fact_orders
+    tickets: fact_tickets
+    ticket_events: fact_ticket_events
+
+  # Special conditions for foreign-key validation.
+  reference_conditions:
+    customers:
+      is_current: true
+  strategy: quarantine          # quarantine | enrich | drop
+  quarantine_schema: audit
+  quarantine_table_prefix: orphan
+  reprocess_interval_minutes: 15
+  enrich_from_master: true
+  master_lookup_tables:
+    - customers
+    - drivers
+    - restaurants

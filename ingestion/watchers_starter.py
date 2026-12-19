@@ -10,7 +10,10 @@ from ingestion.stream.stream_watcher import run_stream_watcher
 from ingestion.thread_pool import PipelineManager
 from ingestion.batch.scheduler import run_batch_watcher
 from ingestion.file_tracker import init_tracker_table
+import faulthandler
 
+# faulthandler.enable()
+# faulthandler.dump_traceback_later(15, repeat=True)
 # Must run before either watcher starts — both read/write etl_file_tracker
 # on the first file they see, and the table doesn't exist until this creates it.
 init_tracker_table()

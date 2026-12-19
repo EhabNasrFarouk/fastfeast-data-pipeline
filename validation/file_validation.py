@@ -35,6 +35,7 @@ class ValidationResult:
 
 # -------------------------- Main Function --------------------------
 def validate_file(run_id: str, file_path: str, lf: pl.LazyFrame, file_type: str, source_table: str) -> ValidationResult:
+    # print(f"Validation Phase for {source_table} table.", "\n------------------------------------\n")
     # Loading table metadata
     metadata = load_metadata()
     layer_key = file_type.strip().title()
@@ -66,11 +67,11 @@ def validate_file(run_id: str, file_path: str, lf: pl.LazyFrame, file_type: str,
         errors_lf.filter(pl.col("severity") == "CRITICAL")
         .select(["row_number", "column_name", "error_type", "invalid_value"])
     )
-    quarantine_lf = lf.join(
-        critical_rows.select(["row_number", "column_name", "error_type", "invalid_value"]),
-        on="row_number",
-        how="inner"
-    )
+    # quarantine_lf = lf.join(
+    #     critical_rows.select(["row_number", "column_name", "error_type", "invalid_value"]),
+    #     on="row_number",
+    #     how="inner"
+    # )
     # store_quarantine(quarantine_lf, file_path, run_id, file_type, source_table)
 
     # Updating Tracking Table (rows_cnt)
@@ -81,6 +82,7 @@ def validate_file(run_id: str, file_path: str, lf: pl.LazyFrame, file_type: str,
 
     # Returning the valid frame
     valid_lf = lf.join(critical_rows, on="row_number", how="anti")
+    # print("end")
     return valid_lf
 
     # ********************************************************************************
