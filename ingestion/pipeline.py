@@ -8,34 +8,40 @@ sys.path.insert(0, str(root))
 from ingestion.file_tracker import start_file_tracking, change_file_phase
 from ingestion.parser import read_file
 from validation.file_validation import validate_file, ValidationResult
-
+from warehouse.orphan_quarantine import load_with_quarantine
 
 def process_file(run_id: str, file_path: str, file_type: str, run_date: date, run_hour=None):
-    # Tracking Part
-    phase = "Tracking Phase"
-    source_table = file_path.split("\\")[-1].split(".")[0]
-    start_file_tracking(file_path, run_id, phase, source_table, run_date, run_hour)
+    source_table = Path(file_path).stem
+    start_file_tracking(file_path, run_id, "Tracking Phase", source_table, run_date, run_hour)
 
-
-    # Parsing Part
-    lf = read_file(file_path, run_id, source_table)
+    # Parsing
+    try:
+        lf = read_file(file_path, run_id, source_table)
+    except Exception as e:
+        print(f"Error while parsing {source_table}: {e}")
+        change_file_phase(run_id, source_table, "Parsing Failed")
+        return
     if lf is None:
         return
-    else:
-        print(f"Parsing Phase for {source_table} table.", "\n------------------------------------\n")
-        change_file_phase(run_id, source_table, "Parsing")
+    print(f"Parsing Phase for {source_table} table.", "\n" + "-" * 36 + "\n")
+    change_file_phase(run_id, source_table, "Parsing")
 
-    # Validation Part
-    v_lf = validate_file(run_id, file_path, lf, file_type, source_table)
+    # Validation
+    try:
+        v_lf = validate_file(run_id, file_path, lf, file_type, source_table)
+    except Exception as e:
+        print(f"Error while validating {source_table}: {e}")
+        change_file_phase(run_id, source_table, "Validation Failed")
+        return
     change_file_phase(run_id, source_table, "Validation")
-    print(f"Validation for {source_table}")
-    print("-" * 20)
 
-    
-    
-    # Creating the file
-    # write_validation(v_rs.errors_lf, run_id, file_path, file_type, source_table)
-    # try:
-    #     v_rs.errors_lf.collect().write_csv(f"{source_table}.csv")
-    # except Exception as e:
-    #     print(e)
+    # Loading
+    try:
+        result = load_with_quarantine(source_table, v_lf)
+    except Exception as e:
+        print(f"Error while loading {source_table}: {e}")
+        change_file_phase(run_id, source_table, "Loading Failed")
+        return
+
+    print(f"[LOAD] {source_table}: {result['loaded']} loaded, {result['quarantined']} quarantined")
+    change_file_phase(run_id, source_table, "Loaded")

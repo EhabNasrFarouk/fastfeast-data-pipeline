@@ -9,52 +9,51 @@ from validation.file_validation import validate_file
 from ingestion.file_tracker import get_connection
 
 
+
+def simple(table, key, cols):
+    """Loader for dimensions whose columns map 1:1 from the source file."""
+    def loader(conn, df):
+        conn.register("incoming", df.to_arrow())
+        upsert(conn, table, key, cols, f"SELECT {', '.join(cols)} FROM incoming")
+        conn.unregister("incoming")
+    return loader
 # ------------------------- Ticktets Table -------------------------
-def load_tickets_to_dwh(tickets: pl.LazyFrame):    
-    # Calculated Columns [first_response_min: INTEGER, resolution_min: INTEGER, sla_first_response_breached: BOOLEAN, sla_resolution_breached: BOOLEAN, is_reopened: BOOLEAN, is_resolved: BOOLEAN]
-    tickets = tickets.with_columns(
-        first_response_min = (pl.col('first_response_at') - pl.col('created_at')).dt.total_minutes(),
-        resolution_min = (pl.col('resolved_at') - pl.col('created_at')).dt.total_minutes(),
-        sla_first_response_breached = pl.when(pl.col('first_response_at') > pl.col('sla_first_due_at')).then(True).otherwise(False),
-        sla_resolution_breached = pl.when(pl.col('resolved_at') > pl.col('sla_resolve_due_at')).then(True).otherwise(False),
-        is_reopened = pl.when(pl.col('status') == 'Reopened').then(True).otherwise(False),
-        is_resolved = pl.when(pl.col('status') == 'Resolved').then(True).otherwise(False)
-    )
-
-    # Handling Surrogate Keys [customer_sk, agent_sk, driver_sk]
-    conn = get_connection()
-    tickets = conn.execute("""
-            SELECT tickets.*, dim_customer.customer_sk, dim_agent.agent_sk, dim_driver.driver_sk
-            FROM tickets
-            JOIN dim_customer
-            ON tickets.customer_id = dim_customer.customer_id AND dim_customer.is_current = true
-
-            JOIN dim_agent
-            ON tickets.agent_id = dim_agent.agent_id AND dim_agent.is_current = true
-
-            JOIN dim_driver
-            ON tickets.driver_id = dim_driver.driver_id AND dim_driver.is_current = true
-        """).pl().lazy()
-
-
-    # tickets.collect().write_csv(f"data/tickets_test.csv")
-    # print(tickets.collect())
-
-    # Loading the lazy frame to the DWH
+def load_tickets_to_dwh(conn, df: pl.DataFrame):
+    conn.register("incoming", df.to_arrow())
     conn.execute("""
-        INSERT INTO fact_tickets(
-            ticket_id, order_id, customer_sk, driver_sk, restaurant_id, agent_sk, reason_id, priority_id, channel_id,
-            status, refund_amount, created_at, first_response_at, resolved_at, sla_first_due_at, sla_resolve_due_at, 
-            first_response_min, resolution_min, sla_first_response_breached, sla_resolution_breached, is_reopened, is_resolved
+        INSERT INTO fact_tickets (
+            ticket_id, order_id, customer_sk, agent_sk, driver_sk, restaurant_id,
+            reason_id, priority_id, channel_id, status, refund_amount,
+            created_at, first_response_at, resolved_at, sla_first_due_at, sla_resolve_due_at,
+            first_response_min, resolution_min,
+            sla_first_response_breached, sla_resolution_breached, is_reopened, is_resolved)
+        WITH t AS (
+            SELECT ticket_id, order_id, customer_id, agent_id, driver_id, restaurant_id,
+                   reason_id, priority_id, channel_id, status,
+                   CAST(refund_amount AS DECIMAL(10,2)) AS refund_amount,
+                   CAST(created_at AS TIMESTAMP)         AS created_at,
+                   CAST(first_response_at AS TIMESTAMP)  AS first_response_at,
+                   CAST(resolved_at AS TIMESTAMP)        AS resolved_at,
+                   CAST(sla_first_due_at AS TIMESTAMP)   AS sla_first_due_at,
+                   CAST(sla_resolve_due_at AS TIMESTAMP) AS sla_resolve_due_at
+            FROM incoming
         )
-
-        SELECT ticket_id, order_id, customer_sk, driver_sk, restaurant_id, agent_sk, reason_id, priority_id, channel_id,
-            status, refund_amount, created_at, first_response_at, resolved_at, sla_first_due_at, sla_resolve_due_at, 
-            first_response_min, resolution_min, sla_first_response_breached, sla_resolution_breached, is_reopened, is_resolved
-        FROM tickets
+        SELECT t.ticket_id, t.order_id, c.customer_sk, a.agent_sk, d.driver_sk, t.restaurant_id,
+               t.reason_id, t.priority_id, t.channel_id, t.status, t.refund_amount,
+               t.created_at, t.first_response_at, t.resolved_at, t.sla_first_due_at, t.sla_resolve_due_at,
+               date_diff('minute', t.created_at, t.first_response_at),
+               date_diff('minute', t.created_at, t.resolved_at),
+               COALESCE(t.first_response_at > t.sla_first_due_at, FALSE),
+               COALESCE(t.resolved_at > t.sla_resolve_due_at, FALSE),
+               t.status = 'Reopened',
+               t.status = 'Resolved'
+        FROM t
+        LEFT JOIN dim_customer c ON c.customer_id = t.customer_id AND c.is_current
+        LEFT JOIN dim_agent    a ON a.agent_id    = t.agent_id    AND a.is_current
+        LEFT JOIN dim_driver   d ON d.driver_id   = t.driver_id   AND d.is_current
+        ON CONFLICT DO NOTHING
     """)
-
-    conn.close()
+    conn.unregister("incoming")
 
 
 
@@ -66,25 +65,17 @@ def load_tickets_to_dwh(tickets: pl.LazyFrame):
 # ------------------------------------------------------------------
 
 # ------------------------- Ticktet Events Table --------------------
-def load_ticket_events_to_dwh(ticket_events: pl.LazyFrame):
-    conn = get_connection()
-
-    # Materializing the lazy frame before register it in DuckDB
-    conn.register("ticket_events", ticket_events.collect())
-
-    # Getting the agent surrogate key then inserting the data
+def load_ticket_events_to_dwh(conn, df: pl.DataFrame):
+    conn.register("incoming", df.to_arrow())
     conn.execute("""
-        INSERT INTO fact_ticket_events(
-                event_id, ticket_id, agent_sk, event_ts, old_status, new_status, notes
-            )
-
-        SELECT te.event_id, te.ticket_id, ag.agent_sk, te.event_ts, te.old_status, te.new_status, te.notes
-        FROM ticket_events AS te
-        JOIN dim_agent AS ag
-        ON te.agent_id = ag.agent_id 
+        INSERT INTO fact_ticket_events (event_id, ticket_id, agent_sk, event_ts, old_status, new_status, notes)
+        SELECT e.event_id, e.ticket_id, a.agent_sk, CAST(e.event_ts AS TIMESTAMP),
+               e.old_status, e.new_status, e.notes
+        FROM incoming e
+        LEFT JOIN dim_agent a ON a.agent_id = e.agent_id AND a.is_current
+        ON CONFLICT DO NOTHING
     """)
-
-    conn.close()
+    conn.unregister("incoming")
 
 
 
@@ -307,3 +298,149 @@ def load_dimensions_to_dwh(lz: pl.LazyFrame, dimension_table: str):
 #     load_dimensions_to_dwh(rs_lz, dim)
 
 # -------------------------------------------------------------------
+
+def upsert(conn, table, key, cols, select_sql):
+    """Type-1 load: update existing rows by key, insert the new ones."""
+    conn.execute(f"CREATE OR REPLACE TEMP TABLE src AS SELECT * FROM ({select_sql}) AS q({', '.join(cols)})")
+    sets = ", ".join(f"{c} = s.{c}" for c in cols if c != key)
+    conn.execute(f"UPDATE {table} t SET {sets} FROM src s WHERE t.{key} = s.{key}")
+    conn.execute(f"""
+        INSERT INTO {table} ({", ".join(cols)})
+        SELECT {", ".join(cols)} FROM src s
+        WHERE NOT EXISTS (SELECT 1 FROM {table} t WHERE t.{key} = s.{key})
+    """)
+    conn.execute("DROP TABLE src")
+
+
+def load_cities(conn, df):
+    conn.register("incoming", df.to_arrow())
+    upsert(conn, "stg_cities", "city_id", ["city_id", "city_name", "country", "timezone"],
+            "SELECT city_id, city_name, country, timezone FROM incoming")
+    conn.unregister("incoming")
+
+
+def load_reason_categories(conn, df):
+    conn.register("incoming", df.to_arrow())
+    upsert(conn, "stg_reason_categories", "reason_category_id", ["reason_category_id", "category_name"],
+            "SELECT reason_category_id, category_name FROM incoming")
+    conn.unregister("incoming")
+
+
+def load_regions(conn, df):
+    conn.register("incoming", df.to_arrow())
+    upsert(conn, "dim_region", "region_id",
+            ["region_id", "rgion_name", "delivery_base_fee", "city_id", "city_name", "country", "timezone"],
+            """SELECT r.region_id, r.region_name AS rgion_name, r.delivery_base_fee, r.city_id,
+                      c.city_name, c.country, c.timezone
+               FROM incoming r LEFT JOIN stg_cities c ON c.city_id = r.city_id""")
+    conn.unregister("incoming")
+
+
+def load_reasons(conn, df):
+    conn.register("incoming", df.to_arrow())
+    upsert(conn, "dim_reason", "reason_id",
+            ["reason_id", "reason_name", "severity_level", "typical_refund_pct", "reason_category_id", "reason_category_name"],
+            """SELECT r.reason_id, r.reason_name, r.severity_level, r.typical_refund_pct, r.reason_category_id,
+                      c.category_name AS reason_category_name
+               FROM incoming r LEFT JOIN stg_reason_categories c ON c.reason_category_id = r.reason_category_id""")
+    conn.unregister("incoming")    
+
+
+def load_restaurants(conn, df):
+    conn.register("incoming", df.to_arrow())
+    upsert(conn, "dim_restaurant", "restaurant_id",
+            ["restaurant_id", "restaurant_name", "price_tier", "rating_avg", "prep_time_avg_min", "is_active", "region_id", "category_id"],
+            """SELECT restaurant_id, restaurant_name, price_tier, rating_avg, prep_time_avg_min,
+                      CAST(is_active AS BOOLEAN), region_id, category_id FROM incoming""")
+    conn.unregister("incoming")
+
+
+def load_drivers(conn, df):
+    conn.register("incoming", df.to_arrow())
+    upsert(conn, "dim_driver", "driver_id",
+            ["driver_id", "driver_name", "phone_masked", "national_id_masked", "shift", "vehicle_type", "hire_date",
+             "rating_avg", "on_time_rate", "cancel_rate", "completed_deliveries", "is_active", "region_id"],
+            """SELECT driver_id, driver_name, driver_phone AS phone_masked, national_id AS national_id_masked, shift,
+                      vehicle_type, CAST(hire_date AS DATE), rating_avg, on_time_rate, cancel_rate, completed_deliveries,
+                      CAST(is_active AS BOOLEAN), region_id FROM incoming""")
+    conn.unregister("incoming")
+
+
+def load_agents(conn, df):
+    conn.register("incoming", df.to_arrow())
+    upsert(conn, "dim_agent", "agent_id",
+            ["agent_id", "agent_name", "email_masked", "phone_masked", "skill_level", "hire_date",
+             "avg_handle_time_min", "resolution_rate", "csat_score", "is_active", "team_id"],
+            """SELECT agent_id, agent_name, agent_email AS email_masked, agent_phone AS phone_masked, skill_level,
+                      CAST(hire_date AS DATE), avg_handle_time_min, resolution_rate, csat_score,
+                      CAST(is_active AS BOOLEAN), team_id FROM incoming""")
+    conn.unregister("incoming")
+
+
+def load_customers(conn, df):
+    """SCD Type 2: a change in region or segment closes the current row and opens a new one."""
+    conn.register("incoming", df.to_arrow())
+    conn.execute("""
+        UPDATE dim_customer d SET is_current = FALSE, expiration_date = current_date
+        FROM incoming i
+        WHERE d.customer_id = i.customer_id AND d.is_current
+          AND (d.region_id IS DISTINCT FROM i.region_id OR d.segment_id IS DISTINCT FROM i.segment_id)
+    """)
+    conn.execute("""
+        UPDATE dim_customer d
+        SET full_name = i.full_name, email_masked = i.email, phone_masked = i.phone, gender = i.gender
+        FROM incoming i
+        WHERE d.customer_id = i.customer_id AND d.is_current
+    """)
+    conn.execute("""
+        INSERT INTO dim_customer (customer_id, full_name, email_masked, phone_masked, gender, signup_date,
+                                  region_id, segment_id, effective_date, expiration_date, is_current)
+        SELECT i.customer_id, i.full_name, i.email, i.phone, i.gender, CAST(i.signup_date AS DATE),
+               i.region_id, i.segment_id, current_date, NULL, TRUE
+        FROM incoming i
+        WHERE NOT EXISTS (SELECT 1 FROM dim_customer d WHERE d.customer_id = i.customer_id AND d.is_current)
+    """)
+    conn.unregister("incoming")
+
+def load_orders_to_dwh(conn, df: pl.DataFrame):
+    conn.register("incoming", df.to_arrow())
+    conn.execute("""
+        INSERT INTO fact_orders (
+            order_id, customer_sk, restaurant_id, driver_sk, region_id,
+            order_status, payment_method, order_amount, delivery_fee, discount_amount, total_amount,
+            order_created_at, delivered_at, delivery_duration_min, is_delivered, is_canceled, is_refunded
+        )
+        SELECT
+            o.order_id, c.customer_sk, o.restaurant_id, d.driver_sk, o.region_id,
+            o.order_status, o.payment_method, o.order_amount, o.delivery_fee, o.discount_amount, o.total_amount,
+            CAST(o.order_created_at AS TIMESTAMP), CAST(o.delivered_at AS TIMESTAMP),
+            date_diff('minute', CAST(o.order_created_at AS TIMESTAMP), CAST(o.delivered_at AS TIMESTAMP)),
+            o.order_status = 'Delivered', o.order_status = 'Cancelled', o.order_status = 'Refunded'
+        FROM incoming o
+        JOIN dim_customer c ON c.customer_id = o.customer_id AND c.is_current
+        JOIN dim_driver d   ON d.driver_id = o.driver_id
+        ON CONFLICT DO NOTHING
+    """)
+    conn.unregister("incoming")
+
+LOADERS = {
+    # dimensions
+    "cities": load_cities,
+    "reason_categories": load_reason_categories,
+    "regions": load_regions,
+    "segments": simple("dim_segment", "segment_id", ["segment_id", "segment_name", "discount_pct", "priority_support"]),
+    "channels": simple("dim_channel", "channel_id", ["channel_id", "channel_name"]),
+    "categories": simple("dim_category", "category_id", ["category_id", "category_name"]),
+    "teams": simple("dim_team", "team_id", ["team_id", "team_name"]),
+    "priorities": simple("dim_priority", "priority_id",
+                          ["priority_id", "priority_code", "priority_name", "sla_first_response_min", "sla_resolution_min"]),
+    "reasons": load_reasons,
+    "restaurants": load_restaurants,
+    "customers": load_customers,
+    "drivers": load_drivers,
+    "agents": load_agents,
+    # facts
+    "orders": load_orders_to_dwh,
+    "tickets": load_tickets_to_dwh,
+    "ticket_events": load_ticket_events_to_dwh,
+}

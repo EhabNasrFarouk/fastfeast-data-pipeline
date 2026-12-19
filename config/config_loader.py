@@ -1,52 +1,28 @@
 import os 
 import yaml 
 
+dir = os.path.dirname(__file__)
 # ---------------------------------- LOADING CONFIG ----------------------------------
-default_config_path = os.path.join(os.path.dirname(__file__), 'config.yaml')
-default_config_path_tables = os.path.join(os.path.dirname(__file__), 'tables_metadata.yaml')
+default_config_path = os.path.join(dir, 'config.yaml')
+# ---------------------------------- LOADING METADATA ----------------------------------
+default_metadata_path = os.path.join(dir, 'tables_metadata.yaml')
 
-config = None
+cache = {}
+
+def load(path):
+    if path not in cache:
+        if not os.path.exists(path):
+            raise FileNotFoundError(f"File Not Found: {path}")
+        else:
+            with open(path,'r') as f:
+                cache[path] = yaml.safe_load(f)
+
+    return cache[path]    
+
+
 
 def load_config(path = None):
-    global config
-
-    if config is not None and path is not None:
-        return config
-    
-    config_path = config or default_config_path
-
-    if not os.path.exists(config_path):
-        raise FileNotFoundError(f"Config file not found: {config_path}")
-    
-    with open(config_path, 'r') as f:
-        cfg = yaml.safe_load(f)
-
-    if path is not None:
-        cfg = config
-    
-    return cfg
-
-
-# ---------------------------------- LOADING METDATA ----------------------------------
-default_metadata_path = os.path.join(os.path.dirname(__file__), 'tables_metadata.yaml')
-
-metdata = None
+    return load(path or default_config_path)
 
 def load_metadata(path = None):
-    global metdata
-
-    if metdata is not None and path is not None:
-        return config
-    
-    metdata_path = metdata or default_metadata_path
-
-    if not os.path.exists(metdata_path):
-        raise FileNotFoundError(f"Metadata file not found: {metdata_path}")
-    
-    with open(metdata_path, 'r') as f:
-        cfg = yaml.safe_load(f)
-
-    if path is not None:
-        cfg = metdata
-
-    return cfg
+    return load(path or default_metadata_path)

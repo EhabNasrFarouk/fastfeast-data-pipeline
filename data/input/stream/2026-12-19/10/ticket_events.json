@@ -1,0 +1,245 @@
+[
+  {
+    "event_id": "93468893-1618-41ee-9d6d-420075b74231",
+    "ticket_id": "e2f4d657-6b3f-46ec-bb3e-0f5a96305bdc",
+    "agent_id": 5,
+    "event_ts": "2026-12-19 11:54:24",
+    "old_status": NaN,
+    "new_status": "Open",
+    "notes": "Ticket created"
+  },
+  {
+    "event_id": "1f0d1b82-48f6-4e84-b401-4635f18f85a5",
+    "ticket_id": "e2f4d657-6b3f-46ec-bb3e-0f5a96305bdc",
+    "agent_id": 5,
+    "event_ts": "2026-12-19 11:58:35",
+    "old_status": "Open",
+    "new_status": "InProgress",
+    "notes": "Agent responded"
+  },
+  {
+    "event_id": "a1c8f4c7-af71-4445-82b2-360da8399538",
+    "ticket_id": "e2f4d657-6b3f-46ec-bb3e-0f5a96305bdc",
+    "agent_id": 5,
+    "event_ts": "2026-12-19 12:11:24",
+    "old_status": "InProgress",
+    "new_status": "Closed",
+    "notes": "Ticket closed"
+  },
+  {
+    "event_id": "a030af7c-c7f6-432c-bb30-57923a94c0bb",
+    "ticket_id": "0fabaf31-ca3f-4c0c-b776-22b98a8ef04e",
+    "agent_id": 5,
+    "event_ts": "2026-12-19 12:24:39",
+    "old_status": NaN,
+    "new_status": "Open",
+    "notes": "Ticket created"
+  },
+  {
+    "event_id": "b62a8282-db1a-44d4-b2a5-79646328701d",
+    "ticket_id": "0fabaf31-ca3f-4c0c-b776-22b98a8ef04e",
+    "agent_id": 5,
+    "event_ts": "2026-12-19 12:25:03",
+    "old_status": "Open",
+    "new_status": "InProgress",
+    "notes": "Agent responded"
+  },
+  {
+    "event_id": "b4c6b7ab-a5d3-4087-9906-cd3d68bf5d2e",
+    "ticket_id": "0fabaf31-ca3f-4c0c-b776-22b98a8ef04e",
+    "agent_id": 5,
+    "event_ts": "2026-12-19 12:34:39",
+    "old_status": "InProgress",
+    "new_status": "Resolved",
+    "notes": "Ticket resolved"
+  },
+  {
+    "event_id": "6ef24ffb-4ced-4b81-b3b5-5611ef968f4e",
+    "ticket_id": "9b502592-230b-4eaa-bf67-0bb1f4017a0d",
+    "agent_id": 18,
+    "event_ts": "2026-12-19 10:10:51",
+    "old_status": NaN,
+    "new_status": "Open",
+    "notes": "Ticket created"
+  },
+  {
+    "event_id": "5d0895a9-0e95-4b15-9442-387d0b8fcb3a",
+    "ticket_id": "9b502592-230b-4eaa-bf67-0bb1f4017a0d",
+    "agent_id": 18,
+    "event_ts": "2026-12-19 10:16:52",
+    "old_status": "Open",
+    "new_status": "InProgress",
+    "notes": "Agent responded"
+  },
+  {
+    "event_id": "ec8e1847-8c3b-48e8-a965-03b0c7783788",
+    "ticket_id": "9b502592-230b-4eaa-bf67-0bb1f4017a0d",
+    "agent_id": 18,
+    "event_ts": "2026-12-19 10:21:51",
+    "old_status": "InProgress",
+    "new_status": "Resolved",
+    "notes": "Ticket resolved"
+  },
+  {
+    "event_id": "b207bf65-e1a5-4a34-ba23-a5e49ae9f7f7",
+    "ticket_id": "ffd5480e-7773-4187-abf4-1dece4511011",
+    "agent_id": 19,
+    "event_ts": "2026-12-19 10:25:15",
+    "old_status": NaN,
+    "new_status": "Open",
+    "notes": "Ticket created"
+  },
+  {
+    "event_id": "3d2396b6-6f53-4ce4-bdb2-0f14329f1292",
+    "ticket_id": "ffd5480e-7773-4187-abf4-1dece4511011",
+    "agent_id": 19,
+    "event_ts": "2026-12-19 10:25:52",
+    "old_status": "Open",
+    "new_status": "InProgress",
+    "notes": "Agent responded"
+  },
+  {
+    "event_id": "73b37e53-f227-4620-b4f3-8eef4beb0820",
+    "ticket_id": "ffd5480e-7773-4187-abf4-1dece4511011",
+    "agent_id": 19,
+    "event_ts": "2026-12-19 10:27:15",
+    "old_status": "InProgress",
+    "new_status": "Closed",
+    "notes": "Ticket closed"
+  },
+  {
+    "event_id": "d212d5e2-a944-4206-9ab4-30f3796f09e3",
+    "ticket_id": "4f788a85-13ac-4467-b92b-c755a63c6b9a",
+    "agent_id": 4,
+    "event_ts": "2026-12-19 12:00:37",
+    "old_status": NaN,
+    "new_status": "Open",
+    "notes": "Ticket created"
+  },
+  {
+    "event_id": "9e9ecb37-b3d0-478d-992c-303e27a18a87",
+    "ticket_id": "4f788a85-13ac-4467-b92b-c755a63c6b9a",
+    "agent_id": 4,
+    "event_ts": "2026-12-19 12:00:55",
+    "old_status": "Open",
+    "new_status": "InProgress",
+    "notes": "Agent responded"
+  },
+  {
+    "event_id": "18f6133a-94ea-4abc-99c5-c98594a57c6f",
+    "ticket_id": "4f788a85-13ac-4467-b92b-c755a63c6b9a",
+    "agent_id": 4,
+    "event_ts": "2026-12-19 12:29:37",
+    "old_status": "InProgress",
+    "new_status": "Resolved",
+    "notes": "Ticket resolved"
+  },
+  {
+    "event_id": "94f5c326-aa8c-4c50-9465-4714fc6d0fcc",
+    "ticket_id": "06b68159-1ae1-4b6b-82c2-457b955c1a57",
+    "agent_id": 10,
+    "event_ts": "2026-12-19 11:06:03",
+    "old_status": NaN,
+    "new_status": "Open",
+    "notes": "Ticket created"
+  },
+  {
+    "event_id": "459909b4-3afd-4ef2-9ec1-d8bb97f8492c",
+    "ticket_id": "06b68159-1ae1-4b6b-82c2-457b955c1a57",
+    "agent_id": 10,
+    "event_ts": "2026-12-19 11:06:34",
+    "old_status": "Open",
+    "new_status": "InProgress",
+    "notes": "Agent responded"
+  },
+  {
+    "event_id": "4e009ffb-3499-49be-95a7-d85055f5eb9a",
+    "ticket_id": "06b68159-1ae1-4b6b-82c2-457b955c1a57",
+    "agent_id": 10,
+    "event_ts": "2026-12-19 11:17:03",
+    "old_status": "InProgress",
+    "new_status": "Resolved",
+    "notes": "Ticket resolved"
+  },
+  {
+    "event_id": "7e602253-692e-4fbc-99e3-1394ce59f6dc",
+    "ticket_id": "8dc5ba15-0494-4bc4-b39c-0421dc9fd715",
+    "agent_id": 1,
+    "event_ts": "2026-12-19 11:19:25",
+    "old_status": NaN,
+    "new_status": "Open",
+    "notes": "Ticket created"
+  },
+  {
+    "event_id": "4abd2197-b08c-4945-98c0-0b39805d1c56",
+    "ticket_id": "8dc5ba15-0494-4bc4-b39c-0421dc9fd715",
+    "agent_id": 1,
+    "event_ts": "2026-12-19 11:29:24",
+    "old_status": "Open",
+    "new_status": "InProgress",
+    "notes": "Agent responded"
+  },
+  {
+    "event_id": "9209d8b1-bd7b-4895-8974-7fffe0c28780",
+    "ticket_id": "8dc5ba15-0494-4bc4-b39c-0421dc9fd715",
+    "agent_id": 1,
+    "event_ts": "2026-12-19 11:31:25",
+    "old_status": "InProgress",
+    "new_status": "Closed",
+    "notes": "Ticket closed"
+  },
+  {
+    "event_id": "b23a1261-2e1d-4b17-8178-19c16ae9c7e5",
+    "ticket_id": "5ae1e0c3-d29e-4231-a65d-256c87f0e8e7",
+    "agent_id": 16,
+    "event_ts": "2026-12-19 11:52:02",
+    "old_status": NaN,
+    "new_status": "Open",
+    "notes": "Ticket created"
+  },
+  {
+    "event_id": "91939de5-de94-45a5-9d64-b8bc1227163a",
+    "ticket_id": "5ae1e0c3-d29e-4231-a65d-256c87f0e8e7",
+    "agent_id": 16,
+    "event_ts": "2026-12-19 12:00:49",
+    "old_status": "Open",
+    "new_status": "InProgress",
+    "notes": "Agent responded"
+  },
+  {
+    "event_id": "15e54fe7-d85a-49d7-8a4c-b43d5c635816",
+    "ticket_id": "5ae1e0c3-d29e-4231-a65d-256c87f0e8e7",
+    "agent_id": 16,
+    "event_ts": "2026-12-19 12:26:02",
+    "old_status": "InProgress",
+    "new_status": "Closed",
+    "notes": "Ticket closed"
+  },
+  {
+    "event_id": "37865f27-b332-4b63-8864-db69b78ae3ed",
+    "ticket_id": "16803ec7-d21d-4610-b046-3a99bf152e8a",
+    "agent_id": 13,
+    "event_ts": "2026-12-19 11:45:33",
+    "old_status": NaN,
+    "new_status": "Open",
+    "notes": "Ticket created"
+  },
+  {
+    "event_id": "511160b3-9687-4142-8c4a-0725d4f37f99",
+    "ticket_id": "16803ec7-d21d-4610-b046-3a99bf152e8a",
+    "agent_id": 13,
+    "event_ts": "2026-12-19 11:49:26",
+    "old_status": "Open",
+    "new_status": "InProgress",
+    "notes": "Agent responded"
+  },
+  {
+    "event_id": "5ce2e8f2-49bf-48d5-9b6b-69b114bbeae8",
+    "ticket_id": "16803ec7-d21d-4610-b046-3a99bf152e8a",
+    "agent_id": 13,
+    "event_ts": "2026-12-19 11:49:33",
+    "old_status": "InProgress",
+    "new_status": "Closed",
+    "notes": "Ticket closed"
+  }
+]

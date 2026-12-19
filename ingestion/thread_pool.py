@@ -18,6 +18,8 @@ class PipelineManager:
         # and a free thread will pick it up automatically.
         self.executor.submit(process_file, run_id, file_path, file_type, run_date, run_hour)
 
+    def submit_task(self,fn,*args):
+        self.executor.submit(fn,*args)
     def shutdown(self):
         """Safely close the pool when the program exits."""
         print("Shutting down thread pool...")

@@ -72,6 +72,14 @@ def create_schema():
         );
     """)
 
+    conn.execute("""
+    CREATE TABLE IF NOT EXISTS stg_cities (
+        city_id INTEGER PRIMARY KEY, city_name VARCHAR, country VARCHAR, timezone VARCHAR)
+""")
+    conn.execute("""
+    CREATE TABLE IF NOT EXISTS stg_reason_categories (
+        reason_category_id INTEGER PRIMARY KEY, category_name VARCHAR)
+""")
     # Channel
     conn.execute("""
         CREATE TABLE IF NOT EXISTS dim_channel (
@@ -463,6 +471,7 @@ def insert_sample_data():
         (7, 'TCK-5003', 3, '2024-02-14 10:00:00', NULL,       'Open',     'Payment issue reported'),
         (8, 'TCK-5003', 3, '2024-02-14 10:05:00', 'Open',     'In Progress','Escalated to billing');
     """)
+
 
     conn.close()
 # ---------------------------------------------------------------------------------
